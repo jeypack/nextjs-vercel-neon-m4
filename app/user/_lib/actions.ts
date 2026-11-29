@@ -6,7 +6,8 @@ import {prisma} from "@/lib/prisma";
 import {Role} from "@/lib/generated/prisma/client";
 import {revalidatePath} from "next/cache";
 import {getCurrentUser} from "@/lib/auth/session";
-import {del, put} from "@vercel/blob";
+//import {del, put} from "@vercel/blob";
+import {deleteImage, uploadImage} from "@/app/_lib/image-service";
 import type {UserItem, UserFormState} from "@/app/user/_lib/types";
 
 // ---------- Validation schemas ----------
@@ -231,6 +232,7 @@ export async function deleteUser(formData: FormData): Promise<void> {
   revalidatePath("/user");
 }
 
+/* 
 export async function uploadProfileImage(formData: FormData) {
   const user = await getCurrentUser();
 
@@ -296,6 +298,63 @@ export async function uploadProfileImage(formData: FormData) {
     await del(oldImage);
   }
   //console.log("Profile image saved for user:", user.id);
+  revalidatePath("/user/profile");
+}
+ */
+
+export async function uploadProfileImage(formData: FormData) {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    throw new Error("Du musst angemeldet sein.");
+  }
+
+  const file = formData.get("image");
+
+  if (!(file instanceof File) || file.size === 0) {
+    throw new Error("Bitte wähle ein Bild aus.");
+  }
+
+  // Bisheriges Profilbild ermitteln
+  const existingUser = await prisma.user.findUnique({
+    where: {id: user.id},
+    select: {image: true},
+  });
+
+  // Neues Bild hochladen
+  const imageUrl = await uploadImage(file, "avatars", user.id);
+
+  try {
+    // Datenbank aktualisieren
+    await prisma.user.update({
+      where: {id: user.id},
+      data: {image: imageUrl},
+    });
+  } catch (error) {
+    // Neues Bild aufräumen, falls das DB-Update fehlschlägt
+    try {
+      await deleteImage(imageUrl);
+    } catch (cleanupError) {
+      console.error(
+        "Neues Profilbild konnte nicht gelöscht werden:",
+        cleanupError,
+      );
+    }
+
+    throw error;
+  }
+
+  // Altes Bild löschen, falls vorhanden
+  const oldImage = existingUser?.image;
+
+  if (oldImage && oldImage !== imageUrl) {
+    try {
+      await deleteImage(oldImage);
+    } catch (error) {
+      console.error("Altes Profilbild konnte nicht gelöscht werden:", error);
+    }
+  }
+
   revalidatePath("/user/profile");
 }
 
