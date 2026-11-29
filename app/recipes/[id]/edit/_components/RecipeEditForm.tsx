@@ -1,6 +1,7 @@
 "use client";
 
 import {useActionState, useEffect, useState} from "react";
+import type {ChangeEvent} from "react";
 import {useRouter} from "next/navigation";
 import FilterCombobox from "@/app/_components/FilterCombobox";
 import ListBox from "@/app/_components/ListBox";
@@ -18,6 +19,8 @@ import {
 } from "@/app/_lib/tailwind";
 import RecipeDeleteButton from "@/app/recipes/_components/RecipeDeleteButton";
 import {Trash} from "lucide-react";
+import Image from "next/image";
+import useImagePreview from "@/app/_hooks/useImagePreview";
 
 type IngredientRow = {
   id: string;
@@ -66,14 +69,25 @@ export default function RecipeEditForm({
   unitNames,
 }: RecipeEditFormProps) {
   const router = useRouter();
+
   const [updateState, updateAction, updatePending] = useActionState(
     updateRecipe,
     initialState,
   );
+
+  const {previewUrl, inputRef, handleFileChange, resetPreview} =
+    useImagePreview();
+
+  const [removeImage, setRemoveImage] = useState(false);
+
+  const displayedImage = removeImage ? null : (previewUrl ?? recipe.imageUrl);
+
   const [ingredientRows, setIngredientRows] = useState<IngredientRow[]>(
     buildInitialRows(recipe),
   );
+
   const [nextRowNumber, setNextRowNumber] = useState(ingredientRows.length + 1);
+
   const [listBoxResetKey, setListBoxResetKey] = useState(0);
 
   useEffect(() => {
@@ -121,10 +135,18 @@ export default function RecipeEditForm({
     );
   };
 
+  const handleRecipeImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+    handleFileChange(event);
+    setRemoveImage(false);
+  };
+
   const resetForm = () => {
     setIngredientRows(buildInitialRows(recipe));
     setNextRowNumber(buildInitialRows(recipe).length + 1);
     setListBoxResetKey((current) => current + 1);
+
+    resetPreview();
+    setRemoveImage(false);
   };
 
   const isBusy = updatePending;
@@ -132,6 +154,11 @@ export default function RecipeEditForm({
   return (
     <form action={updateAction} onReset={resetForm} className="space-y-5">
       <input type="hidden" name="recipeId" value={recipe.id} />
+      <input
+        type="hidden"
+        name="removeImage"
+        value={removeImage ? "true" : "false"}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
@@ -415,6 +442,99 @@ export default function RecipeEditForm({
         Rezept öffentlich sichtbar machen
       </label>
 
+      {/* Rezeptbild */}
+      <div className="space-y-3">
+        <div>
+          <span className={labelEmeralClass}>Rezeptbild (optional)</span>
+
+          <input
+            ref={inputRef}
+            id="image"
+            name="image"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleRecipeImageChange}
+            className="sr-only"
+          />
+        </div>
+
+        {displayedImage ? (
+          <div className="space-y-2">
+            <Image
+              loading="eager"
+              src={displayedImage}
+              alt="Rezeptbild"
+              width={800}
+              height={450}
+              unoptimized={!!previewUrl}
+              className="h-56 w-full rounded-xl object-cover"
+            />
+
+            <p className="text-xs text-neutral-500">
+              {previewUrl
+                ? "Vorschau des neuen Bildes – noch nicht gespeichert."
+                : "Aktuell gespeichertes Rezeptbild."}
+            </p>
+          </div>
+        ) : (
+          <label htmlFor="image" className="cursor-pointer">
+            <div className="flex h-40 items-center justify-center rounded-xl border-2 border-dashed border-neutral-300 bg-neutral-50 text-center text-sm text-neutral-500 dark:border-neutral-700 dark:bg-neutral-800/50">
+              <span>
+                Noch kein Rezeptbild ausgewählt
+                <br />
+                Hier klicken, um ein Bild auszuwählen
+              </span>
+            </div>
+          </label>
+        )}
+
+        <div className="flex flex-wrap gap-2">
+          <label
+            htmlFor="image"
+            className={`${secondaryButton} mt-2 cursor-pointer`}
+          >
+            {displayedImage ? "Bild ändern" : "Bild auswählen"}
+          </label>
+
+          {previewUrl && (
+            <button
+              type="button"
+              onClick={resetPreview}
+              className={`${secondaryButton} mt-2`}
+              disabled={isBusy}
+            >
+              Auswahl zurücksetzen
+            </button>
+          )}
+
+          {!previewUrl && recipe.imageUrl && !removeImage && (
+            <button
+              type="button"
+              onClick={() => setRemoveImage(true)}
+              className={`${secondaryButton} mt-2`}
+              disabled={isBusy}
+            >
+              Bild entfernen
+            </button>
+          )}
+
+          {removeImage && (
+            <button
+              type="button"
+              onClick={() => setRemoveImage(false)}
+              className={`${secondaryButton} mt-2`}
+              disabled={isBusy}
+            >
+              Bild wiederherstellen
+            </button>
+          )}
+        </div>
+
+        <p className="text-xs text-neutral-500">
+          JPG, PNG oder WebP, maximal 2 MB.
+        </p>
+      </div>
+
       {updateState.message ? (
         <p
           role="status"
@@ -433,48 +553,20 @@ export default function RecipeEditForm({
           <button type="reset" className={secondaryButton} disabled={isBusy}>
             Änderungen verwerfen
           </button>
+
           <button type="submit" className={emeraldButton} disabled={isBusy}>
             {updatePending
               ? "Änderungen werden gespeichert…"
               : "Änderungen speichern"}
           </button>
         </div>
+
         <RecipeDeleteButton recipeId={recipe.id}>
           <span className="inline-flex justify-center items-center gap-2">
             <Trash size={16} aria-hidden="true" />
             Rezept löschen
           </span>
         </RecipeDeleteButton>
-        {/* <button
-          type="submit"
-          formAction={deleteAction}
-          formNoValidate
-          className={dangerButton}
-          disabled={isBusy}
-          onClick={(event) => {
-            if (!window.confirm("Möchtest du dieses Rezept wirklich löschen?")) {
-              event.preventDefault();
-            }
-          }}
-        >
-          {deletePending ? "Rezept wird gelöscht…" : "Rezept löschen"}
-        </button>
-        <button
-          type="button"
-          className={dangerButton}
-          disabled={isBusy}
-          onClick={() =>
-            open(
-              "Rezept löschen",
-              <RecipeDeleteDialog recipeId={recipe.id} onCancel={close} />,
-            )
-          }
-        >
-          <span className="inline-flex justify-center items-center gap-2">
-            <Trash size={16} aria-hidden="true" />
-            Rezept löschen
-          </span>
-        </button> */}
       </div>
     </form>
   );

@@ -17,6 +17,8 @@ import {
   emeraldButton,
 } from "@/app/_lib/tailwind";
 import ListBox from "@/app/_components/ListBox";
+import Image from "next/image";
+import useImagePreview from "@/app/_hooks/useImagePreview";
 
 type IngredientRow = {
   id: string;
@@ -76,6 +78,8 @@ export default function RecipeCreateForm({
     createRecipe,
     initialState,
   );
+  const {previewUrl, inputRef, handleFileChange, resetPreview} =
+    useImagePreview();
 
   const [ingredientRows, setIngredientRows] = useState<IngredientRow[]>(() =>
     createIngredientRows(initialValues),
@@ -168,12 +172,13 @@ export default function RecipeCreateForm({
     setListBoxResetKey((current) => current + 1);
   };
 
+  const handleFormReset = () => {
+    resetIngredientRows();
+    resetPreview();
+  };
+
   return (
-    <form
-      action={formAction}
-      onReset={resetIngredientRows}
-      className="space-y-5"
-    >
+    <form action={formAction} onReset={handleFormReset} className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label htmlFor="title" className={labelEmeralClass}>
@@ -439,6 +444,68 @@ export default function RecipeCreateForm({
         />
         Rezept öffentlich sichtbar machen
       </label>
+
+      <div className="space-y-3">
+        <div>
+          <span className={labelEmeralClass}>Rezeptbild (optional)</span>
+
+          <input
+            ref={inputRef}
+            id="image"
+            name="image"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleFileChange}
+            className="sr-only"
+          />
+        </div>
+
+        {previewUrl ? (
+          <div className="space-y-2">
+            <Image
+              src={previewUrl}
+              alt="Vorschau des Rezeptbildes"
+              width={800}
+              height={450}
+              unoptimized
+              className="h-56 w-full rounded-xl object-cover"
+            />
+
+            <p className="text-xs text-neutral-500">
+              Vorschau des ausgewählten Bildes
+            </p>
+          </div>
+        ) : (
+          <label htmlFor="image" className={`cursor-pointer`}>
+            <div className="flex h-40 items-center justify-center rounded-xl border-2 border-dashed border-neutral-300 bg-neutral-50 text-sm text-neutral-500 dark:border-neutral-700 dark:bg-neutral-800/50 text-center">
+              Noch kein Rezeptbild ausgewählt<br />Hier klicken, um ein Bild auszuwählen
+            </div>
+          </label>
+        )}
+
+        <div className="flex flex-wrap gap-2">
+          <label
+            htmlFor="image"
+            className={`${secondaryButton} cursor-pointer mt-2`}
+          >
+            {previewUrl ? "Bild ändern" : "Bild auswählen"}
+          </label>
+
+          {previewUrl && (
+            <button
+              type="button"
+              onClick={resetPreview}
+              className={secondaryButton + " cursor-pointer mt-2"}
+            >
+              Bild entfernen
+            </button>
+          )}
+        </div>
+
+        <p className="text-xs text-neutral-500">
+          JPG, PNG oder WebP, maximal 2 MB.
+        </p>
+      </div>
 
       {state.message ? (
         <p
