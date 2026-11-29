@@ -134,6 +134,7 @@ export async function createRecipeWithIngredients(
         servings: input.servings,
         difficulty: input.difficulty,
         isPublic: input.isPublic,
+        imageUrl: input.imageUrl ?? null,
         ingredients: {
           create: input.ingredients.map((ingredientInput) => {
             const key = ingredientInput.name
@@ -334,6 +335,9 @@ export async function updateRecipeWithIngredients(
         servings: input.servings,
         difficulty: input.difficulty,
         isPublic: input.isPublic,
+        ...(input.imageUrl !== undefined && {
+          imageUrl: input.imageUrl,
+        }),
         ingredients: {
           create: input.ingredients.map((ingredientInput) => {
             const key = ingredientInput.name

@@ -231,6 +231,7 @@ export async function getRecipeDetailForViewer(
       servings: true,
       difficulty: true,
       isPublic: true,
+      imageUrl: true,
       category: {
         select: {
           name: true,
@@ -318,6 +319,7 @@ export async function getRecipeForEditor(
       servings: true,
       difficulty: true,
       isPublic: true,
+      imageUrl: true,
       ingredients: {
         select: {
           id: true,
@@ -354,6 +356,7 @@ export async function getRecipeForEditor(
     servings: recipe.servings,
     difficulty: recipe.difficulty,
     isPublic: recipe.isPublic,
+    imageUrl: recipe.imageUrl,
     ingredients: recipe.ingredients.map((item) => ({
       id: item.id,
       name: item.ingredient.name,

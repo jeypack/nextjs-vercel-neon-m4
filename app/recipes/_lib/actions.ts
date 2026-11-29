@@ -16,6 +16,7 @@ import type {
 } from "@/app/recipes/_lib/types";
 import {redirect} from "next/navigation";
 import {resolveRecipeUnit} from "@/app/_lib/units";
+import {deleteImage, uploadImage} from "@/app/_lib/image-service";
 
 const recipeBaseSchema = z.object({
   title: z
@@ -391,9 +392,54 @@ export async function createRecipe(
     ingredients: ingredientInput.ingredients,
   };
 
-  const result = await createRecipeWithIngredients(serviceInput);
+  let imageUrl: string | null = null;
+
+  const imageFile = formData.get("image");
+
+  if (imageFile instanceof File && imageFile.size > 0) {
+    try {
+      imageUrl = await uploadImage(imageFile, "recipes", user.id);
+    } catch (error) {
+      return {
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : "Das Rezeptbild konnte nicht hochgeladen werden.",
+      };
+    }
+  }
+
+  let result: RecipeCreateFormState;
+
+  try {
+    result = await createRecipeWithIngredients({
+      ...serviceInput,
+      imageUrl,
+    });
+  } catch (error) {
+    // Falls die Datenbankoperation fehlschlägt:
+    // das bereits hochgeladene Bild wieder entfernen.
+    if (imageUrl) {
+      try {
+        await deleteImage(imageUrl);
+      } catch (cleanupError) {
+        console.error("Rezeptbild konnte nicht gelöscht werden:", cleanupError);
+      }
+    }
+
+    throw error;
+  }
 
   if (!result.success) {
+    if (imageUrl) {
+      try {
+        await deleteImage(imageUrl);
+      } catch (error) {
+        console.error("Rezeptbild konnte nicht gelöscht werden:", error);
+      }
+    }
+
     return result;
   }
 
@@ -425,6 +471,10 @@ export async function updateRecipe(
       message: "Ungültiges Rezept.",
     };
   }
+
+  const recipeId = parsedRecipeId.data.recipeId;
+
+  const removeImage = formData.get("removeImage") === "true";
 
   const descriptionValidation = normalizeOptionalText(
     formData.get("description")?.toString(),
@@ -482,6 +532,7 @@ export async function updateRecipe(
         }
 
         const key = path as keyof NonNullable<RecipeCreateFormState["errors"]>;
+
         errors[key] ??= [];
         errors[key]!.push(issue.message);
       }
@@ -502,28 +553,101 @@ export async function updateRecipe(
     };
   }
 
-  const result = await updateRecipeWithIngredients({
-    recipeId: parsedRecipeId.data.recipeId,
-    actorId: user.id,
-    isAdmin: user.role === "ADMIN",
-    categoryId: parsedRecipe.data.categoryId,
-    title: parsedRecipe.data.title,
-    description: parsedRecipe.data.description ?? null,
-    instructions: parsedRecipe.data.instructions,
-    prepTime: parsedRecipe.data.prepTime,
-    servings: parsedRecipe.data.servings,
-    difficulty: parsedRecipe.data.difficulty,
-    isPublic: parsedRecipe.data.isPublic,
-    ingredients: ingredientInput.ingredients,
+  // Optionales neues Rezeptbild
+  const imageFile = formData.get("image");
+  const hasNewImage = imageFile instanceof File && imageFile.size > 0;
+
+  // Vorhandenes Rezeptbild ermitteln
+  const existingRecipe = await prisma.recipe.findUnique({
+    where: {id: recipeId},
+    select: {
+      imageUrl: true,
+    },
   });
 
+  if (!existingRecipe) {
+    return {
+      success: false,
+      message: "Das Rezept wurde nicht gefunden.",
+    };
+  }
+
+  let newImageUrl: string | null = null;
+
+  // Neues Bild hochladen, falls ausgewählt
+  if (hasNewImage) {
+    try {
+      newImageUrl = await uploadImage(imageFile, "recipes", user.id);
+    } catch (error) {
+      return {
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : "Das Rezeptbild konnte nicht hochgeladen werden.",
+      };
+    }
+  }
+
+  let result: RecipeCreateFormState;
+
+  try {
+    result = await updateRecipeWithIngredients({
+      recipeId,
+      actorId: user.id,
+      isAdmin: user.role === "ADMIN",
+      categoryId: parsedRecipe.data.categoryId,
+      title: parsedRecipe.data.title,
+      description: parsedRecipe.data.description ?? null,
+      instructions: parsedRecipe.data.instructions,
+      prepTime: parsedRecipe.data.prepTime,
+      servings: parsedRecipe.data.servings,
+      difficulty: parsedRecipe.data.difficulty,
+      isPublic: parsedRecipe.data.isPublic,
+      imageUrl: newImageUrl ?? (removeImage ? null : undefined),
+      ingredients: ingredientInput.ingredients,
+    });
+  } catch (error) {
+    // Neues Bild entfernen, falls das Update fehlschlägt
+    if (existingRecipe.imageUrl && (newImageUrl || removeImage)) {
+      try {
+        await deleteImage(existingRecipe.imageUrl);
+      } catch (error) {
+        console.error("Altes Rezeptbild konnte nicht gelöscht werden:", error);
+      }
+    }
+
+    throw error;
+  }
+
   if (!result.success) {
+    if (newImageUrl) {
+      try {
+        await deleteImage(newImageUrl);
+      } catch (error) {
+        console.error("Neues Rezeptbild konnte nicht gelöscht werden:", error);
+      }
+    }
+
     return result;
   }
 
+  // Altes Bild erst nach erfolgreichem Datenbank-Update löschen
+  if (
+    newImageUrl &&
+    existingRecipe.imageUrl &&
+    existingRecipe.imageUrl !== newImageUrl
+  ) {
+    try {
+      await deleteImage(existingRecipe.imageUrl);
+    } catch (error) {
+      console.error("Altes Rezeptbild konnte nicht gelöscht werden:", error);
+    }
+  }
+
   revalidatePath("/recipes");
-  revalidatePath(`/recipes/${parsedRecipeId.data.recipeId}`);
-  revalidatePath(`/recipes/${parsedRecipeId.data.recipeId}/edit`);
+  revalidatePath(`/recipes/${recipeId}`);
+  revalidatePath(`/recipes/${recipeId}/edit`);
 
   return result;
 }
@@ -552,8 +676,16 @@ export async function deleteRecipe(
     };
   }
 
+  const recipeId = parsedRecipeId.data.recipeId;
+
+  // Vorhandenes Rezeptbild sichern
+  const recipe = await prisma.recipe.findUnique({
+    where: {id: recipeId},
+    select: {imageUrl: true},
+  });
+
   const result = await deleteRecipeByOwnerOrAdmin({
-    recipeId: parsedRecipeId.data.recipeId,
+    recipeId,
     actorId: user.id,
     isAdmin: user.role === "ADMIN",
   });
@@ -562,8 +694,17 @@ export async function deleteRecipe(
     return result;
   }
 
-  revalidatePath("/recipes");
+  // Blob erst nach erfolgreicher Datenbanklöschung entfernen
+  if (recipe?.imageUrl) {
+    try {
+      await deleteImage(recipe.imageUrl);
+    } catch (error) {
+      console.error("Rezeptbild konnte nicht gelöscht werden:", error);
+    }
+  }
 
-  // Beendet die Ausführung der Server Action durch eine spezielle Next.js-Exception.
+  revalidatePath("/recipes");
+  revalidatePath("/meal-plan");
+
   redirect(result.redirectTo ?? "/recipes");
 }

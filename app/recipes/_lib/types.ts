@@ -116,6 +116,7 @@ export type CreateRecipeServiceInput = {
   servings: number;
   difficulty: "EASY" | "MEDIUM" | "HARD";
   isPublic: boolean;
+  imageUrl?: string | null;
   ingredients: CreateRecipeIngredientInput[];
 };
 
@@ -131,6 +132,7 @@ export type UpdateRecipeServiceInput = {
   servings: number;
   difficulty: "EASY" | "MEDIUM" | "HARD";
   isPublic: boolean;
+  imageUrl?: string | null;
   ingredients: CreateRecipeIngredientInput[];
 };
 
@@ -151,6 +153,7 @@ export type RecipeEditItem = {
   servings: number;
   difficulty: "EASY" | "MEDIUM" | "HARD";
   isPublic: boolean;
+  imageUrl: string | null;
   ingredients: {
     id: number;
     name: string;
