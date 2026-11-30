@@ -137,6 +137,7 @@ export async function getRecipesForListing(
       servings: true,
       difficulty: true,
       isPublic: true,
+      imageUrl: true,
       category: {
         select: {
           name: true,
@@ -155,6 +156,7 @@ export async function getRecipesForListing(
       servings: recipe.servings,
       difficulty: recipe.difficulty,
       isPublic: recipe.isPublic,
+      imageUrl: recipe.imageUrl,
       categoryName: recipe.category.name,
       canEdit: isAdmin || (userId !== null && recipe.userId === userId),
     })),

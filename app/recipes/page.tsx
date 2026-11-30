@@ -1,5 +1,5 @@
 import type {RecipeListItem} from "@/app/recipes/_lib/types";
-import RecipeArticle from "@/app/recipes/_components/RecipeArticle";
+import RecipeCard from "@/app/recipes/_components/RecipeCard";
 import Link from "next/link";
 import {BookOpen, Lock, Plus} from "lucide-react";
 import Chip from "@/app/_components/Chip";
@@ -205,7 +205,7 @@ export default async function RecipesPage({
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {recipes.map((recipe: RecipeListItem) => {
               return (
-                <RecipeArticle key={recipe.id} recipe={recipe} user={user} />
+                <RecipeCard key={recipe.id} recipe={recipe} />
               );
             })}
           </div>

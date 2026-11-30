@@ -23,6 +23,7 @@ export type RecipeListItem = {
   servings: number;
   difficulty: "EASY" | "MEDIUM" | "HARD";
   isPublic: boolean;
+  imageUrl: string | null;
   categoryName: string;
   canEdit: boolean;
 };
