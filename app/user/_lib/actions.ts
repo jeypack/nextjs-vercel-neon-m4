@@ -357,7 +357,7 @@ export async function uploadProfileImage(formData: FormData) {
 
   revalidatePath("/user/profile");
 }
-
+/* 
 async function detectImageType(file: File) {
   const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
 
@@ -391,7 +391,7 @@ async function detectImageType(file: File) {
   return null;
 }
 
-/* 
+
 import sharp from "sharp";
 
 async function validateImage(file: File) {

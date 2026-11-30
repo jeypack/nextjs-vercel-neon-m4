@@ -1,9 +1,8 @@
 "use client";
 
 import {useActionState} from "react";
-import Link from "next/link";
 import {updateProfile, type AuthState} from "@/lib/auth/actions";
-import {primaryButton, inputClass, borderedButton, labelClass} from "@/app/_lib/tailwind";
+import {primaryButton, inputClass, labelClass} from "@/app/_lib/tailwind";
 
 type ProfileFormProps = {
   user: {
