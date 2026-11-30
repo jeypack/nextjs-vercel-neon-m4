@@ -10,6 +10,7 @@ import type {
   RecipeFilters,
   RecipesPageSearchParams,
   RecipeVisibilityFilter,
+  RecipeCategoryOption,
 } from "@/app/recipes/_lib/types";
 import {getRecipeSearchOptions} from "@/app/recipes/_lib/queries";
 import RecipeSearchCombobox from "@/app/recipes/_components/RecipeSearchCombobox";
@@ -18,6 +19,7 @@ import CategoryFilter from "@/app/recipes/_components/CategoryFilter";
 import LoginButton from "@/app/user/_components/LoginButton";
 import {emeraldButton} from "@/app/_lib/tailwind";
 import {Lock, Plus} from "lucide-react";
+import FilterSection from "./_components/FilterSection";
 
 export const metadata = {
   title: "Rezepte",
@@ -105,7 +107,7 @@ export default async function RecipesPage({
     return query ? `/recipes?${query}` : "/recipes";
   };
 
-  const categoryFilterItems = [
+  const categoryFilterItems: RecipeCategoryOption[] = [
     {slug: "all", name: "Alle"},
     ...categories.map((category) => ({
       slug: category.slug,
@@ -120,18 +122,9 @@ export default async function RecipesPage({
     <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 lg:py-16">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          {/* <Chip>
-            <BookOpen className="size-4" />
-            Deine Rezeptsammlung
-          </Chip> */}
-
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-neutral-950 dark:text-white hidden sm:block">
             Rezepte entdecken
           </h1>
-
-          {/*  <p className="mt-3 max-w-2xl text-neutral-600 dark:text-neutral-400 hidden sm:block">
-            Finde dein nächstes Lieblingsgericht – lass dich inspirieren.
-          </p> */}
         </div>
 
         {user ? (
@@ -155,9 +148,7 @@ export default async function RecipesPage({
         )}
       </div>
 
-      {/* <RecipeHero /> */}
-
-      <section className="mt-8">
+      {/* <section className="mt-8">
         <RecipeSearchCombobox recipes={recipeSearchOptions} />
       </section>
 
@@ -172,7 +163,13 @@ export default async function RecipesPage({
           filters={filters}
           makeFilterHref={makeFilterHref}
         />
-      </section>
+      </section> */}
+      <FilterSection
+        filters={filters}
+        categoryFilterItems={categoryFilterItems}
+        canViewPrivateRecipes={Boolean(user)}
+        makeFilterHref={makeFilterHref}
+      />
 
       <section className="mt-8">
         <div className="mb-5 flex items-baseline justify-between gap-4">
@@ -202,9 +199,7 @@ export default async function RecipesPage({
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {recipes.map((recipe: RecipeListItem) => {
-              return (
-                <RecipeCard key={recipe.id} recipe={recipe} />
-              );
+              return <RecipeCard key={recipe.id} recipe={recipe} />;
             })}
           </div>
         )}
