@@ -42,13 +42,20 @@ export default function RecipeCard({recipe}: RecipeCardProps) {
     <article className="overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:border-emerald-300 hover:shadow-sm dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-emerald-900">
       <div className="relative h-30 bg-neutral-100 dark:bg-neutral-800">
         {recipe.imageUrl ? (
-          <Image
-            src={recipe.imageUrl}
-            alt=""
-            fill
-            sizes="(min-width: 1280px) 320px, (min-width: 640px) 45vw, 100vw"
-            className="object-cover"
-          />
+          <Link
+            href={`/recipes/${recipe.id}`}
+            title="Details ansehen"
+            aria-label="Details ansehen"
+            scroll={false}
+          >
+            <Image
+              src={recipe.imageUrl}
+              alt=""
+              fill
+              sizes="(min-width: 1280px) 320px, (min-width: 640px) 45vw, 100vw"
+              className="object-cover"
+            />
+          </Link>
         ) : (
           <div className="flex h-full items-center justify-center bg-linear-to-br from-emerald-50 to-neutral-100 text-emerald-700 dark:from-emerald-950 dark:to-neutral-900 dark:text-emerald-300">
             <UtensilsCrossed className="size-6" />
