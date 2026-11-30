@@ -17,7 +17,7 @@ export default function FilterSection({
   makeFilterHref: (nextFilters: Partial<RecipeFilters>) => string;
 }) {
   return (
-    <section className="flex gap-4 mt-10">
+    <section className="flex justify-start items-center gap-4 mt-10">
       <RecipeFiltersForm
         filters={filters}
         canViewPrivateRecipes={canViewPrivateRecipes}
