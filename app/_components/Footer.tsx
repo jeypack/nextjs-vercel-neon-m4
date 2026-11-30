@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import {ChefHat, Heart} from "lucide-react";
-import Logo from "@/app/_components/Logo";
-import { footerLinks } from "@/app/_lib/navMenu";
+import {Heart} from "lucide-react";
+import {footerLinks} from "@/app/_lib/navMenu";
 import {usePathname} from "next/navigation";
 
 export default function Footer() {
