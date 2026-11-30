@@ -40,7 +40,7 @@ export default function RecipeCard({recipe}: RecipeCardProps) {
 
   return (
     <article className="overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:border-emerald-300 hover:shadow-sm dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-emerald-900">
-      <div className="relative h-24 bg-neutral-100 dark:bg-neutral-800">
+      <div className="relative h-30 bg-neutral-100 dark:bg-neutral-800">
         {recipe.imageUrl ? (
           <Image
             src={recipe.imageUrl}

@@ -1,8 +1,6 @@
 import type {RecipeListItem} from "@/app/recipes/_lib/types";
 import RecipeCard from "@/app/recipes/_components/RecipeCard";
 import Link from "next/link";
-import {BookOpen, Lock, Plus} from "lucide-react";
-import Chip from "@/app/_components/Chip";
 import {getCurrentUser} from "@/lib/auth/session";
 import {
   getRecipeCategoryOptions,
@@ -17,9 +15,9 @@ import {getRecipeSearchOptions} from "@/app/recipes/_lib/queries";
 import RecipeSearchCombobox from "@/app/recipes/_components/RecipeSearchCombobox";
 import RecipeFiltersForm from "@/app/recipes/_components/RecipeFiltersForm";
 import CategoryFilter from "@/app/recipes/_components/CategoryFilter";
-//import MealPlanBanner from "@/app/_components/MealPlanBanner";
 import LoginButton from "@/app/user/_components/LoginButton";
 import {emeraldButton} from "@/app/_lib/tailwind";
+import {Lock, Plus} from "lucide-react";
 
 export const metadata = {
   title: "Rezepte",
