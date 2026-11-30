@@ -226,7 +226,7 @@ export default function UserList({users, isAdmin}: UserListProps) {
       <h2 className="mb-3 text-lg font-bold text-neutral-500">User-Liste</h2>
 
       <div className="flex flex-col gap-3">
-        {users.map((user, index) => (
+        {users.map((user) => (
           <UserRow key={user.id} user={user} />
         ))}
       </div>
