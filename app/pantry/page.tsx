@@ -1,5 +1,4 @@
 import NoUserHero from "@/app/_components/NoUserHero";
-import Chip from "@/app/_components/Chip";
 import PantryCreateButton from "@/app/pantry/_components/PantryCreateButton";
 import PantryList from "@/app/pantry/_components/PantryList";
 import {
@@ -7,7 +6,6 @@ import {
   getPantryItemsForUser,
 } from "@/app/pantry/_lib/queries";
 import {getCurrentUser} from "@/lib/auth/session";
-import {BookOpen} from "lucide-react";
 
 export const metadata = {
   title: "Vorrat",

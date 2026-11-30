@@ -1,13 +1,7 @@
 import Link from "next/link";
 import NoUserHero from "@/app/_components/NoUserHero";
 import DeleteBoughtItemsButton from "@/app/shopping-list/_components/DeleteBoughtItemsButton";
-import {
-  EyeOff,
-  ClipboardList,
-  ShoppingBasket,
-  CheckCircle2,
-} from "lucide-react";
-import Chip from "@/app/_components/Chip";
+import {EyeOff, ClipboardList, CheckCircle2} from "lucide-react";
 import {getCurrentUser} from "@/lib/auth/session";
 import {secondaryButton} from "@/app/_lib/tailwind";
 import ShoppingListGenerateForm from "@/app/shopping-list/_components/ShoppingListGenerateForm";
@@ -76,7 +70,7 @@ export default async function ShoppingListPage({
           Deine Einkaufsliste
         </h1>
 
-       {/*  <p className="mt-3 max-w-2xl text-base leading-7 text-neutral-600 dark:text-neutral-400">
+        {/*  <p className="mt-3 max-w-2xl text-base leading-7 text-neutral-600 dark:text-neutral-400">
           Behalte den Überblick über alles, was du noch brauchst. Plane deinen
           Einkauf passend zu deinen Rezepten und vorhandenen Vorräten.
         </p> */}

@@ -1,6 +1,5 @@
 "use client";
 
-import {useState} from "react";
 import {Plus, Minus} from "lucide-react";
 import {useModal} from "@/app/_context/ModalContext";
 import CreatePantryDialog from "@/app/pantry/_components/CreatePantryDialog";

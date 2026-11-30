@@ -1,7 +1,7 @@
 "use client";
 
 import {useActionState} from "react";
-import {useRouter} from "next/navigation";
+//import {useRouter} from "next/navigation";
 import {neutralButton, dangerButton} from "@/app/_lib/tailwind";
 import {deleteRecipe} from "@/app/recipes/_lib/actions";
 //import {useModal} from "@/app/_context/ModalContext";
@@ -15,7 +15,7 @@ type Props = {
 };
 
 export default function RecipeDeleteDialog({onCancel, recipeId}: Props) {
-  const router = useRouter();
+  //const router = useRouter();
   //const {setToastMessage} = useModal();
   const [deleteState, deleteAction, deletePending] = useActionState(
     deleteRecipe,

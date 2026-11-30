@@ -1,6 +1,4 @@
 import Link from "next/link";
-import {BookOpen, Lock, Plus} from "lucide-react";
-import Chip from "@/app/_components/Chip";
 import RecipeCreateForm from "@/app/recipes/new/_components/RecipeCreateForm";
 import {getCurrentUser} from "@/lib/auth/session";
 import {
@@ -8,7 +6,7 @@ import {
   getRecipeCreateCategoryOptions,
   getUnitNamesForRecipes,
 } from "@/app/recipes/_lib/queries";
-import {neutralButton, panelClass, primaryButton} from "@/app/_lib/tailwind";
+import {panelClass, primaryButton} from "@/app/_lib/tailwind";
 import LoginButton from "@/app/user/_components/LoginButton";
 
 export const metadata = {

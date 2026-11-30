@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {notFound} from "next/navigation";
-import {ArrowLeft, Pencil} from "lucide-react";
-import Chip from "@/app/_components/Chip";
+import {ArrowLeft} from "lucide-react";
 import RecipeEditForm from "@/app/recipes/[id]/edit/_components/RecipeEditForm";
 import {panelClass} from "@/app/_lib/tailwind";
 import {getCurrentUser} from "@/lib/auth/session";
