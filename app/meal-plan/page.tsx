@@ -1,7 +1,8 @@
 import Link from "next/link";
-import {ArrowRight, ChefHat, Lock, CalendarDays} from "lucide-react";
+import {ArrowRight, ChefHat, Lock} from "lucide-react";
 import {getCurrentUser} from "@/lib/auth/session";
 import VisibleDaysSection from "@/app/meal-plan/_components/VisibleDaysSection";
+import MealPlanSection from "@/app/meal-plan/_components/MealPlanSection";
 import {
   getMealPlanRecipeOptions,
   getMealPlanWeekEntries,
@@ -13,7 +14,6 @@ import {
   parseVisibleDayCount,
 } from "@/app/meal-plan/_lib/date-utils";
 import LoginButton from "@/app/user/_components/LoginButton";
-import Chip from "@/app/_components/Chip";
 import MealCalendarRange from "./_components/MealCalendarRange";
 
 export const metadata = {
@@ -110,11 +110,22 @@ export default async function MealPlanPage({
           <LoginButton defaultIndex={1} />
         </section>
       ) : (
-        <VisibleDaysSection
-          visibleDays={visibleDays}
-          mealMap={mealMap}
-          recipeOptions={recipeOptions}
-        />
+        <>
+          <div className="md:hidden">
+            <MealPlanSection
+              visibleDays={visibleDays}
+              mealMap={mealMap}
+              recipeOptions={recipeOptions}
+            />
+          </div>
+          <div className="hidden md:block">
+            <VisibleDaysSection
+              visibleDays={visibleDays}
+              mealMap={mealMap}
+              recipeOptions={recipeOptions}
+            />
+          </div>
+        </>
       )}
       {!user && (
         <Banner visibleDayCount={visibleDayCount} />

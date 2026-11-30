@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   CalendarDays,
-  ChefHat,
   CookingPot,
   Refrigerator,
   ShoppingBasket,

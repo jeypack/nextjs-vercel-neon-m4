@@ -11,7 +11,11 @@ export default function ThemeSwitch() {
   // The active theme is not available on the server.
   // If you have styling that is conditionally applied based on the active-theme,
   // you have to await the mounted state before rendering the active theme.
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    if (!mounted) {
+      setMounted(true);
+    }
+  }, [mounted]);
 
   // If the component is not yet mounted, do not render the theme switch.
   //if (!mounted) return null;

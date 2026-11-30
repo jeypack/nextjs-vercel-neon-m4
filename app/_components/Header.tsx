@@ -10,7 +10,7 @@ import {usePathname} from "next/navigation";
 import navigation, {type NavigationItem} from "@/app/_lib/navMenu";
 import {logout} from "@/lib/auth/actions";
 import Logo from "./Logo";
-import {LogOut, UserKey, UserLock} from "lucide-react";
+import {LogOut, UserKey} from "lucide-react";
 import {useData} from "@/app/_context/DataContext";
 import type {UserItem} from "@/app/user/_lib/types";
 import Avatar from "@/app/user/_components/Avatar";

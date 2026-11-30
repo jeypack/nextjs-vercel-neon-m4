@@ -2,7 +2,7 @@ import {createMealPlanEntry} from "@/app/meal-plan/_lib/actions";
 import {useActionState} from "react";
 import RecipeSearchCombobox from "@/app/recipes/_components/RecipeSearchCombobox";
 import {emeraldButton} from "@/app/_lib/tailwind";
-import type {MealPlanFormState} from "@/app/meal-plan/_lib/types";
+import type {MealPlanFormState, MealPlanRecipeOption} from "@/app/meal-plan/_lib/types";
 
 function MessageText({state}: {state: MealPlanFormState}) {
   if (!state.message) {
@@ -40,7 +40,7 @@ const initialState: MealPlanFormState = {};
 interface ChoseRecipeDialogProps {
   slotDate: string;
   mealType: string;
-  recipeOptions: any[];
+  recipeOptions: MealPlanRecipeOption[];
   onCancel: () => void;
 }
 
