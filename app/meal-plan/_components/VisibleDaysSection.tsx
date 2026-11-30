@@ -12,39 +12,6 @@ const mealTypes: Array<{key: MealType; title: string}> = [
   },
 ];
 
-/* const now = new Date();
-
-function getMealCutoffInMinutes(mealType: MealType) {
-  if (mealType === "BREAKFAST") {
-    return 11 * 60 + 30;
-  }
-
-  if (mealType === "LUNCH") {
-    return 17 * 60 + 30;
-  }
-
-  return 24 * 60;
-}
-
-function shouldSlotBeOpenByDefault(
-  slotDate: Date,
-  mealType: MealType,
-  now: Date,
-) {
-  const slotKey = formatDateForQuery(slotDate);
-  const nowKey = formatDateForQuery(now);
-
-  if (slotKey > nowKey) {
-    return true;
-  }
-
-  if (slotKey < nowKey) {
-    return false;
-  }
-
-  return getMinutesSinceMidnight(now) < getMealCutoffInMinutes(mealType);
-} */
-//className="rounded-2xl border border-neutral-200 bg-white px-0 py-3 sm:p-3 shadow-sm dark:border-neutral-800 dark:bg-neutral-900"
 export default function VisibleDaysSection({
   visibleDays,
   mealMap,
@@ -95,4 +62,3 @@ export default function VisibleDaysSection({
     </section>
   );
 }
-/* defaultOpen={shouldSlotBeOpenByDefault(date, meal.key, now)} */
