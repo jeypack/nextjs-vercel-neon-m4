@@ -10,8 +10,7 @@ import ChoseRecipeDialog from "@/app/meal-plan/_components/ChoseRecipeDialog";
 import {deleteMealPlanEntry} from "@/app/meal-plan/_lib/actions";
 import type {
   MealPlanFormState,
-  MealPlanRecipeOption,
-  MealPlanEntry,
+  IMealPlanSlotCard
 } from "@/app/meal-plan/_lib/types";
 
 const initialState: MealPlanFormState = {};
@@ -48,16 +47,6 @@ function FieldErrors({messages}: {messages?: string[]}) {
 }
  */
 
-interface MealPlanSlotCardProps {
-  slotDate: string;
-  mealType: string;
-  mealTitle: string;
-  //mealDescription?: string;
-  entry: MealPlanEntry | null;
-  recipeOptions: MealPlanRecipeOption[];
-  defaultOpen?: boolean;
-}
-
 export default function MealPlanSlotCard({
   slotDate,
   mealType,
@@ -65,7 +54,7 @@ export default function MealPlanSlotCard({
   entry,
   recipeOptions,
   defaultOpen = true,
-}: MealPlanSlotCardProps) {
+}: IMealPlanSlotCard) {
   const router = useRouter();
   const {open: openModal, close} = useModal();
 

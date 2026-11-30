@@ -49,3 +49,13 @@ export interface VisibleDaysSectionProps {
   mealMap: Map<string, any>;
   recipeOptions: MealPlanRecipeOption[];
 }
+
+export interface IMealPlanSlotCard {
+  slotDate: string;
+  mealType: string;
+  mealTitle: string;
+  //mealDescription?: string;
+  entry: MealPlanEntry | null;
+  recipeOptions: MealPlanRecipeOption[];
+  defaultOpen?: boolean;
+}
