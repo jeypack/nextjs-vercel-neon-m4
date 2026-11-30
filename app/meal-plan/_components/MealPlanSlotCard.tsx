@@ -7,13 +7,11 @@ import {useActionState, useEffect} from "react";
 import {Disclosure, DisclosureButton, DisclosurePanel} from "@headlessui/react";
 import {ChevronDown, Clock3, Sparkles, Trash2} from "lucide-react";
 import ChoseRecipeDialog from "@/app/meal-plan/_components/ChoseRecipeDialog";
-import {
-  createMealPlanEntry,
-  deleteMealPlanEntry,
-} from "@/app/meal-plan/_lib/actions";
+import {deleteMealPlanEntry} from "@/app/meal-plan/_lib/actions";
 import type {
   MealPlanFormState,
-  MealPlanSlotCardProps,
+  MealPlanRecipeOption,
+  MealPlanEntry,
 } from "@/app/meal-plan/_lib/types";
 
 const initialState: MealPlanFormState = {};
@@ -49,33 +47,40 @@ function FieldErrors({messages}: {messages?: string[]}) {
   );
 }
  */
+
+interface MealPlanSlotCardProps {
+  slotDate: string;
+  mealType: string;
+  mealTitle: string;
+  //mealDescription?: string;
+  entry: MealPlanEntry | null;
+  recipeOptions: MealPlanRecipeOption[];
+  defaultOpen?: boolean;
+}
+
 export default function MealPlanSlotCard({
   slotDate,
   mealType,
   mealTitle,
-  mealDescription,
   entry,
   recipeOptions,
   defaultOpen = true,
 }: MealPlanSlotCardProps) {
   const router = useRouter();
   const {open: openModal, close} = useModal();
-  const [createState, createAction, createPending] = useActionState(
-    createMealPlanEntry,
-    initialState,
-  );
+
   const [deleteState, deleteAction, deletePending] = useActionState(
     deleteMealPlanEntry,
     initialState,
   );
 
   useEffect(() => {
-    if (createState.success || deleteState.success) {
+    if (deleteState.success) {
       router.refresh();
     }
-  }, [createState.success, deleteState.success, router]);
+  }, [deleteState.success, router]);
 
-  const isBusy = createPending || deletePending;
+  const isBusy = deletePending;
   /* const recipeSelectOptions = useMemo(
     () => [
       {id: "", name: "Rezept auswählen"},

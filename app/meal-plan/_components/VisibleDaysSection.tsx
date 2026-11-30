@@ -1,23 +1,18 @@
 import type {MealType} from "@/lib/generated/prisma/client";
 import type {VisibleDaysSectionProps} from "@/app/meal-plan/_lib/types";
-import MealPlanSlotCard from "@/app/meal-plan/_components/MealPlanSlotCard";
-import {
-  formatDateForQuery,
-  getMinutesSinceMidnight,
-} from "@/app/meal-plan/_lib/date-utils";
+import MealPlanCard from "@/app/meal-plan/_components/MealPlanCard";
 import {panelClass} from "@/app/_lib/tailwind";
 
-const mealTypes: Array<{key: MealType; title: string; description: string}> = [
-  {key: "BREAKFAST", title: "Frühstück", description: "Guten Start in den Tag"},
-  {key: "LUNCH", title: "Mittagessen", description: "Die Mahlzeit für den Tag"},
+const mealTypes: Array<{key: MealType; title: string}> = [
+  {key: "BREAKFAST", title: "Frühstück"},
+  {key: "LUNCH", title: "Mittagessen"},
   {
     key: "DINNER",
     title: "Abendessen",
-    description: "Entspannt den Tag ausklingen lassen",
   },
 ];
 
-const now = new Date();
+/* const now = new Date();
 
 function getMealCutoffInMinutes(mealType: MealType) {
   if (mealType === "BREAKFAST") {
@@ -31,7 +26,7 @@ function getMealCutoffInMinutes(mealType: MealType) {
   return 24 * 60;
 }
 
-/* function shouldSlotBeOpenByDefault(
+function shouldSlotBeOpenByDefault(
   slotDate: Date,
   mealType: MealType,
   now: Date,
@@ -56,7 +51,7 @@ export default function VisibleDaysSection({
   recipeOptions,
 }: VisibleDaysSectionProps) {
   return (
-    <section className="grid gap-4 p-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+    <section className="grid gap-4 p-2 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4">
       {visibleDays.map(({date, isoKey, isToday}) => (
         <article
           key={isoKey}
@@ -84,15 +79,13 @@ export default function VisibleDaysSection({
               const entry = mealMap.get(`${isoKey}:${meal.key}`);
 
               return (
-                <MealPlanSlotCard
+                <MealPlanCard
                   key={`${isoKey}-${meal.key}`}
                   slotDate={isoKey}
                   mealType={meal.key}
                   mealTitle={meal.title}
-                  mealDescription={meal.description}
                   entry={entry ?? null}
                   recipeOptions={recipeOptions}
-                  defaultOpen={true}
                 />
               );
             })}

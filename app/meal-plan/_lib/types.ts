@@ -25,6 +25,7 @@ export type MealPlanEntry = {
     id: number;
     title: string;
     description: string | null;
+    imageUrl: string | null;
   };
 };
 
@@ -35,18 +36,16 @@ export interface MealCalendarRangeProps {
   rangeEnd: Date;
 }
 
-export type MealPlanSlotCardProps = {
+export type MealPlanCardProps = {
   slotDate: string;
   mealType: MealType;
   mealTitle: string;
-  mealDescription: string;
   entry: MealPlanEntry | null;
   recipeOptions: MealPlanRecipeOption[];
-  defaultOpen?: boolean;
 };
 
 export interface VisibleDaysSectionProps {
   visibleDays: Array<{date: Date; isoKey: string; isToday: boolean}>;
   mealMap: Map<string, any>;
-  recipeOptions: any[];
+  recipeOptions: MealPlanRecipeOption[];
 }
