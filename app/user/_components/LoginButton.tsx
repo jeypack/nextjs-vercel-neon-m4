@@ -18,7 +18,7 @@ export default function LoginButton({
   label,
 }: LoginButtonProps) {
   const {open} = useModal();
-  label = label ?? "Anmelden - Registrieren";
+  const label1 = label ?? "Anmelden - Registrieren";
   const btnClass =
     (className ?? primaryButton) +
     " w-full sm:w-auto flex items-center justify-center text-nowrap";
@@ -27,9 +27,9 @@ export default function LoginButton({
     <button
       type="button"
       className={btnClass}
-      onClick={() => open(label, <LoginPrompt defaultIndex={defaultIndex} />)}
+      onClick={() => open(label1, <LoginPrompt defaultIndex={defaultIndex} />)}
     >
-      {children ?? label}
+      {children ?? label1}
     </button>
   );
 }
