@@ -290,6 +290,7 @@ export async function getRecipeDetailForViewer(
     isPublic: recipe.isPublic,
     categoryName: recipe.category.name,
     ownerName,
+    imageUrl: recipe.imageUrl,
     ingredients: recipe.ingredients.map((item) => ({
       id: item.id,
       name: item.ingredient.name,

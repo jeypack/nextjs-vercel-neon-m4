@@ -183,6 +183,7 @@ export type RecipeDetailItem = {
   isPublic: boolean;
   categoryName: string;
   ownerName: string | null;
+  imageUrl: string | null;
   ingredients: {
     id: number;
     name: string;

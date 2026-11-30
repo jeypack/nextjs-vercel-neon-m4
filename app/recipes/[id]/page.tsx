@@ -6,6 +6,7 @@ import {getRecipeDetailForViewer} from "@/app/recipes/_lib/queries";
 import AddToMealPlanButton from "@/app/meal-plan/_components/AddToMealPlanButton";
 import RecipeDeleteButton from "@/app/recipes/_components/RecipeDeleteButton";
 import {Trash} from "lucide-react";
+import type {RecipeDetailItem} from "@/app/recipes/_lib/types";
 
 function getDifficultyLabel(difficulty: "EASY" | "MEDIUM" | "HARD") {
   if (difficulty === "EASY") {
@@ -32,7 +33,7 @@ export default async function RecipeDetailPage({
   }
 
   const user = await getCurrentUser();
-  const recipe = await getRecipeDetailForViewer(recipeId, user?.id ?? null);
+  const recipe: RecipeDetailItem | null = await getRecipeDetailForViewer(recipeId, user?.id ?? null);
 
   if (!recipe) {
     notFound();
@@ -73,15 +74,42 @@ export default async function RecipeDetailPage({
         {user !== null && <AddToMealPlanButton recipe={recipe} />}
       </section>
 
-      <section className="mt-6 rounded-2xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900 sm:p-8">
+      <section
+        className="mt-6 rounded-2xl border border-neutral-200 bg-white bg-cover bg-center p-6 dark:border-neutral-800 dark:bg-neutral-900 sm:p-8"
+        style={
+          recipe.imageUrl
+            ? {
+                backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.58)), url(${JSON.stringify(recipe.imageUrl)})`,
+              }
+            : undefined
+        }
+      >
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+              recipe.imageUrl
+                ? "bg-white/90 text-emerald-800"
+                : "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+            }`}
+          >
             {recipe.categoryName}
           </span>
-          <span className="rounded-full border border-neutral-200 px-3 py-1 text-xs font-medium text-neutral-600 dark:border-neutral-700 dark:text-neutral-300">
+          <span
+            className={`rounded-full border px-3 py-1 text-xs font-medium ${
+              recipe.imageUrl
+                ? "border-white/60 bg-black/20 text-white"
+                : "border-neutral-200 text-neutral-600 dark:border-neutral-700 dark:text-neutral-300"
+            }`}
+          >
             {getDifficultyLabel(recipe.difficulty)}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-3 py-1 text-xs font-medium text-neutral-600 dark:border-neutral-700 dark:text-neutral-300">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
+              recipe.imageUrl
+                ? "border-white/60 bg-black/20 text-white"
+                : "border-neutral-200 text-neutral-600 dark:border-neutral-700 dark:text-neutral-300"
+            }`}
+          >
             {recipe.isPublic ? (
               <Globe2 className="size-3.5" />
             ) : (
@@ -91,17 +119,31 @@ export default async function RecipeDetailPage({
           </span>
         </div>
 
-        <h1 className="mt-4 text-2xl font-bold tracking-tight text-neutral-950 dark:text-white sm:text-3xl">
+        <h1
+          className={`mt-4 text-2xl font-bold tracking-tight sm:text-3xl ${
+            recipe.imageUrl ? "text-white" : "text-neutral-950 dark:text-white"
+          }`}
+        >
           {recipe.title}
         </h1>
 
         {recipe.description ? (
-          <p className="mt-3 text-neutral-600 dark:text-neutral-300">
+          <p
+            className={`mt-3 ${
+              recipe.imageUrl ? "text-white/90" : "text-neutral-600 dark:text-neutral-300"
+            }`}
+          >
             {recipe.description}
           </p>
         ) : null}
 
-        <div className="mt-5 flex flex-wrap gap-4 border-t border-neutral-100 pt-4 text-sm text-neutral-600 dark:border-neutral-800 dark:text-neutral-300">
+        <div
+          className={`mt-5 flex flex-wrap gap-4 border-t pt-4 text-sm ${
+            recipe.imageUrl
+              ? "border-white/30 text-white/90"
+              : "border-neutral-100 text-neutral-600 dark:border-neutral-800 dark:text-neutral-300"
+          }`}
+        >
           <span className="inline-flex items-center gap-1.5">
             <Clock3 className="size-4" />
             {recipe.prepTime} Min.
@@ -119,7 +161,7 @@ export default async function RecipeDetailPage({
           Zutaten
         </h2>
         <ul className="mt-4 space-y-2">
-          {recipe.ingredients.map((ingredient) => (
+          {recipe?.ingredients.map((ingredient) => (
             <li
               key={ingredient.id}
               className="rounded-lg border border-neutral-100 px-3 py-2 text-sm text-neutral-700 dark:border-neutral-800 dark:text-neutral-200"
@@ -138,7 +180,7 @@ export default async function RecipeDetailPage({
           Zubereitung
         </h2>
         <p className="mt-4 whitespace-pre-line leading-7 text-neutral-700 dark:text-neutral-200">
-          {recipe.instructions}
+          {recipe?.instructions}
         </p>
       </section>
     </main>
