@@ -6,6 +6,7 @@ import type {
 } from "@/app/cook/_lib/types";
 import {useModal} from "@/app/_context/ModalContext";
 import AddToMealPlanDialog from "@/app/meal-plan/_components/AddToMealPlanDialog";
+import Link from "next/link";
 
 interface Props {
   recipe: RecipeSuggestion | GeminiRecipeSuggestion;
@@ -34,7 +35,17 @@ export default function RecipeCard({recipe, userId, onImport}: Props) {
           {isGemini ? "Gemini-Vorschlag" : recipe.category}
         </p>
 
-        <h3 className="mt-1 text-lg font-semibold">{recipe.title}</h3>
+        {/* <h3 className="mt-1 text-lg font-semibold">{recipe.title}</h3> */}
+
+        <Link
+          href={`/recipes/${recipe.id}`}
+          title="Details ansehen"
+          aria-label="Details ansehen"
+          scroll={false}
+          className="mt-1 text-lg font-semibold text-neutral-900 transition hover:text-emerald-700 dark:text-neutral-100 dark:hover:text-emerald-400"
+        >
+          {recipe.title}
+        </Link>
 
         {recipe.description && (
           <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
@@ -142,31 +153,33 @@ export default function RecipeCard({recipe, userId, onImport}: Props) {
           {isAlreadyAdopted ? "Bereits übernommen ✓" : "Rezept übernehmen"}
         </button>
       ) : (
-        <button
-          type="button"
-          disabled={!isLoggedIn}
-          title={
-            isLoggedIn
-              ? "Zum Essensplan hinzufügen"
-              : "Bitte melde dich an, um diese Funktion zu nutzen."
-          }
-          className={
-            "mt-auto rounded-lg bg-neutral-200 px-4 py-2.5 text-sm font-medium text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400" +
-            (isLoggedIn
-              ? " cursor-pointer hover:bg-neutral-300 dark:hover:bg-neutral-700"
-              : " cursor-not-allowed")
-          }
-          onClick={() => {
-            if (!isLoggedIn) return;
+        <>
+          <button
+            type="button"
+            disabled={!isLoggedIn}
+            title={
+              isLoggedIn
+                ? "Zum Essensplan hinzufügen"
+                : "Bitte melde dich an, um diese Funktion zu nutzen."
+            }
+            className={
+              "mt-auto rounded-lg bg-neutral-200 px-4 py-2.5 text-sm font-medium text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400" +
+              (isLoggedIn
+                ? " cursor-pointer hover:bg-neutral-300 dark:hover:bg-neutral-700"
+                : " cursor-not-allowed")
+            }
+            onClick={() => {
+              if (!isLoggedIn) return;
 
-            open(
-              `${recipe.title} zum Wochenplan hinzufügen`,
-              <AddToMealPlanDialog recipeId={recipe.id} onCancel={close} />,
-            );
-          }}
-        >
-          Zum Wochenplan hinzufügen
-        </button>
+              open(
+                `${recipe.title} zum Wochenplan hinzufügen`,
+                <AddToMealPlanDialog recipeId={recipe.id} onCancel={close} />,
+              );
+            }}
+          >
+            Zum Wochenplan hinzufügen
+          </button>
+        </>
       )}
     </article>
   );

@@ -39,8 +39,8 @@ export default function RecipeCard({recipe}: RecipeCardProps) {
   const {open, close} = useModal();
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:border-emerald-300 hover:shadow-sm dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-emerald-900">
-      <div className="relative h-30 bg-neutral-100 dark:bg-neutral-800">
+    <article className="overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:border-emerald-300 hover:shadow-sm dark:border-neutral-700 dark:bg-neutral-900 dark:hover:border-emerald-800">
+      <div className="relative h-30 bg-neutral-100 dark:bg-neutral-800 overflow-hidden">
         {recipe.imageUrl ? (
           <Link
             href={`/recipes/${recipe.id}`}
@@ -53,7 +53,7 @@ export default function RecipeCard({recipe}: RecipeCardProps) {
               alt=""
               fill
               sizes="(min-width: 1280px) 320px, (min-width: 640px) 45vw, 100vw"
-              className="object-cover"
+              className="object-cover overflow-hidden"
             />
           </Link>
         ) : (
